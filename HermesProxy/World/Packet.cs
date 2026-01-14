@@ -20,8 +20,9 @@ using Framework.Constants;
 using System;
 using HermesProxy.World.Enums;
 using HermesProxy.World.Client;
-using Ionic.Zlib;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 
 namespace HermesProxy.World
 {
@@ -214,20 +215,18 @@ namespace HermesProxy.World
         {
             var arr = ReadToEnd();
             var newarr = new byte[inflatedSize];
-
-            var stream = new ZlibCodec(Ionic.Zlib.CompressionMode.Decompress)
+            using (var input = new MemoryStream(arr))
+            using (var zlib = new ZLibStream(input, CompressionMode.Decompress))
             {
-                InputBuffer = arr,
-                NextIn = 0,
-                AvailableBytesIn = arr.Length,
-                OutputBuffer = newarr,
-                NextOut = 0,
-                AvailableBytesOut = inflatedSize
-            };
-
-            stream.Inflate(FlushType.None);
-            stream.Inflate(FlushType.Finish);
-            stream.EndInflate();
+                int totalRead = 0;
+                while (totalRead < inflatedSize)
+                {
+                    int read = zlib.Read(newarr, totalRead, inflatedSize - totalRead);
+                    if (read == 0)
+                        break;
+                    totalRead += read;
+                }
+            }
 
             // Cannot use "using" here
             var pkt = new WorldPacket(GetOpcode(), newarr);

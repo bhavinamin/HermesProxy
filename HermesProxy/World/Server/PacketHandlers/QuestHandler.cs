@@ -97,30 +97,43 @@ namespace HermesProxy.World.Server
         void HandleQuestGiverChooseReward(QuestGiverChooseReward quest)
         {
             int choiceIndex = 0;
+            bool foundChoice = false;
 
             if (quest.Choice.Item.ItemID != 0)
             {
                 QuestTemplate questTemplate = GameData.GetQuestTemplate(quest.QuestID);
-                if (questTemplate == null)
+                if (questTemplate != null)
                 {
-                    Log.Print(LogType.Error, "Unable to select quest reward because quest template is missing. Try again.");
+                    for (int i = 0; i < questTemplate.UnfilteredChoiceItems.Length; i++)
+                    {
+                        if (questTemplate.UnfilteredChoiceItems[i].ItemID == quest.Choice.Item.ItemID)
+                        {
+                            choiceIndex = i;
+                            foundChoice = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundChoice && GetSession().GameState.QuestRewardOffers.TryGetValue(quest.QuestID, out var rewards))
+                {
+                    for (int i = 0; i < rewards.ChoiceItems.Length; i++)
+                    {
+                        if (rewards.ChoiceItems[i].Item.ItemID == quest.Choice.Item.ItemID)
+                        {
+                            choiceIndex = i;
+                            foundChoice = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!foundChoice && questTemplate == null)
+                {
+                    Log.Print(LogType.Warn, "Quest reward choice not resolved; requesting quest info for future attempts.");
                     WorldPacket packet2 = new WorldPacket(Opcode.CMSG_QUERY_QUEST_INFO);
                     packet2.WriteUInt32(quest.QuestID);
                     SendPacketToServer(packet2);
-                    QuestGiverQuestFailed fail = new QuestGiverQuestFailed();
-                    fail.QuestID = quest.QuestID;
-                    fail.Reason = InventoryResult.ItemNotFound;
-                    SendPacket(fail);
-                    return;
-                }
-
-                for (int i = 0; i < questTemplate.UnfilteredChoiceItems.Length; i++)
-                {
-                    if (questTemplate.UnfilteredChoiceItems[i].ItemID == quest.Choice.Item.ItemID)
-                    {
-                        choiceIndex = i;
-                        break;
-                    }
                 }
             }
             

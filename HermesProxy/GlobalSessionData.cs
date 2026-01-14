@@ -112,6 +112,7 @@ namespace HermesProxy
         public Dictionary<uint, uint> BattleFieldQueueTypes = new Dictionary<uint, uint>();
         public Dictionary<uint, long> BattleFieldQueueTimes = new Dictionary<uint, long>();
         public Dictionary<uint, uint> DailyQuestsDone = new Dictionary<uint, uint>();
+        public Dictionary<uint, QuestRewards> QuestRewardOffers = new Dictionary<uint, QuestRewards>();
         public HashSet<WowGuid128> FlagCarrierGuids = new HashSet<WowGuid128>();
         public Dictionary<WowGuid64, ushort> ObjectSpawnCount = new Dictionary<WowGuid64, ushort>();
         public HashSet<WowGuid64> DespawnedGameObjects = new();

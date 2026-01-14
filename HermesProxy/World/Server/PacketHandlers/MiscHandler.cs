@@ -257,5 +257,23 @@ namespace HermesProxy.World.Server
             difficultySet.DifficultyID = (int)difficulty.DifficultyID;
             SendPacket(difficultySet);
         }
+
+        [PacketHandler(Opcode.CMSG_QUERY_QUEST_COMPLETION_NPCS)]
+        [PacketHandler(Opcode.CMSG_REQUEST_PARTY_JOIN_UPDATES)]
+        [PacketHandler(Opcode.CMSG_DISCARDED_TIME_SYNC_ACKS)]
+        [PacketHandler(Opcode.CMSG_SUSPEND_TOKEN_RESPONSE)]
+        [PacketHandler(Opcode.CMSG_REQUEST_CATEGORY_COOLDOWNS)]
+        [PacketHandler(Opcode.CMSG_REQUEST_FORCED_REACTIONS)]
+        [PacketHandler(Opcode.CMSG_QUERY_COUNTDOWN_TIMER)]
+        [PacketHandler(Opcode.CMSG_LFG_LIST_GET_STATUS)]
+        [PacketHandler(Opcode.CMSG_BATTLE_PET_REQUEST_JOURNAL)]
+        [PacketHandler(Opcode.CMSG_GUILD_SET_ACHIEVEMENT_TRACKING)]
+        [PacketHandler(Opcode.CMSG_MOVE_SET_COLLISION_HEIGHT_ACK)]
+        [PacketHandler(Opcode.CMSG_CLOSE_INTERACTION)]
+        [PacketHandler(Opcode.CMSG_GM_TICKET_GET_CASE_STATUS)]
+        void HandleUnsupportedModernClientPacket(ConsumeClientPacket packet)
+        {
+            // No legacy equivalents; consume to silence warnings.
+        }
     }
 }

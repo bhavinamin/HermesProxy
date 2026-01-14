@@ -80,6 +80,7 @@ namespace HermesProxy.World.Client
             }
 
             var rewardCount = packet.ReadUInt32();
+            rewards.ItemCount = rewardCount;
             for (var i = 0; i < rewardCount; i++)
             {
                 rewards.ItemID[i] = packet.ReadUInt32();
@@ -277,6 +278,8 @@ namespace HermesProxy.World.Client
 
             ReadExtraQuestInfo(packet, quest.QuestData.Rewards, true);
 
+            GetSession().GameState.QuestRewardOffers[quest.QuestData.QuestID] = quest.QuestData.Rewards;
+
             SendPacketToClient(quest);
         }
 
@@ -326,13 +329,6 @@ namespace HermesProxy.World.Client
             if (questTemplate != null && questTemplate.RewardNextQuest == 0)
             {
                 quest.LaunchQuest = false;
-
-                if (GetSession().GameState.CurrentInteractedWithNPC != null)
-                {
-                    uint npcFlags = GetSession().GameState.GetLegacyFieldValueUInt32(GetSession().GameState.CurrentInteractedWithNPC, UnitField.UNIT_NPC_FLAGS);
-                    if (npcFlags.HasAnyFlag(NPCFlags.Gossip))
-                        quest.LaunchGossip = true;
-                }
             }
             
             SendPacketToClient(quest);

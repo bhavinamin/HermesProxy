@@ -34,6 +34,16 @@ namespace HermesProxy.World.Server.Packets
         }
     }
 
+    public class ConsumeClientPacket : ClientPacket
+    {
+        public ConsumeClientPacket(WorldPacket packet) : base(packet) { }
+
+        public override void Read()
+        {
+            _worldPacket.ReadToEnd();
+        }
+    }
+
     public class BindPointUpdate : ServerPacket
     {
         public BindPointUpdate() : base(Opcode.SMSG_BIND_POINT_UPDATE, ConnectionType.Instance) { }

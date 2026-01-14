@@ -85,6 +85,13 @@ namespace HermesProxy.World.Client
             SendPacketToClient(sync);
         }
 
+        [PacketHandler(Opcode.SMSG_SET_REST_START)]
+        void HandleSetRestStart(WorldPacket packet)
+        {
+            // No modern equivalent needed for classic client; consume to silence warnings.
+            packet.ReadToEnd();
+        }
+
         [PacketHandler(Opcode.SMSG_WEATHER)]
         void HandleWeather(WorldPacket packet)
         {
